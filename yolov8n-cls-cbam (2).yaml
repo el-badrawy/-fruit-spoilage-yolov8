@@ -1,0 +1,28 @@
+# Ultralytics 🚀 AGPL-3.0 License - https://ultralytics.com/license
+
+# تعديلنا على YOLOv8n-cls: بلوك انتباه CBAM في آخر الـ backbone قبل الـ classifier.
+# الفرق عن الملف الأصلي (yolov8-cls.yaml) هو سطر واحد معلّم عليه بـ [MOD].
+#
+# ليه في الآخر بالتحديد؟ عشان كل طبقات الـ backbone تفضل بنفس الترقيم،
+# وبالتالي أوزان الـ pretrained (yolov8n-cls.pt) تتنقل كلها صح، والمقارنة تبقى عادلة.
+
+nc: 2 # fresh / spoiled
+
+scales:
+  n: [0.33, 0.25, 1024]
+
+backbone:
+  # [from, repeats, module, args]
+  - [-1, 1, Conv, [64, 3, 2]] # 0-P1/2
+  - [-1, 1, Conv, [128, 3, 2]] # 1-P2/4
+  - [-1, 3, C2f, [128, True]] # 2
+  - [-1, 1, Conv, [256, 3, 2]] # 3-P3/8
+  - [-1, 6, C2f, [256, True]] # 4
+  - [-1, 1, Conv, [512, 3, 2]] # 5-P4/16
+  - [-1, 6, C2f, [512, True]] # 6
+  - [-1, 1, Conv, [1024, 3, 2]] # 7-P5/32
+  - [-1, 3, C2f, [1024, True]] # 8
+  - [-1, 1, CBAMCustom, [16, 7]] # 9  [MOD] بلوك الانتباه بتاعنا
+
+head:
+  - [-1, 1, Classify, [nc]] # 10
